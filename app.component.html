@@ -1,0 +1,193 @@
+<!-- Floating Flower Petals Background -->
+<div class="petal-bg">
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+  <div class="petal"></div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🌸</div>
+    <div class="logo-text">
+      <div class="logo-title">The Tale of a Thousand Stars</div>
+      <div class="logo-subtitle">Live you in Fantasy</div>
+    </div>
+  </div>
+  
+  <div class="auth-section">
+    <div *ngIf="!isLoggedIn" class="auth-buttons">
+      <button class="btn-login" (click)="openLoginModal()">🌸 Enter</button>
+      <button class="btn-register" (click)="openRegisterModal()">🦋 Begin</button>
+    </div>
+    <div *ngIf="isLoggedIn" class="user-greeting">
+      <span class="user-avatar">👑</span>
+      <span class="user-name">{{ username || 'Zhenya' }}</span>
+      <button class="btn-exit" (click)="logout()">🌸 Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Petal Counter -->
+<div class="petal-counter" *ngIf="petalsLeft !== undefined">
+  🌸✨ <strong>{{ petalsLeft }}</strong> magical petals remaining ✨🌸
+</div>
+
+<!-- Hero Banner -->
+<div class="hero-banner">
+  <div class="hero-content">
+    <h1>A Magical Wish Awaits You</h1>
+    <p>Every kind choice weaves a beautiful story</p>
+  </div>
+</div>
+
+<!-- Main Game Area -->
+<div class="game-wrapper">
+  <div class="game-layout">
+    <!-- Story Area -->
+    <div class="story-area">
+      <div class="story-container">
+        <div class="story-header">
+          <span>📖🌸 The Flower with Seven Colors 🌸📖</span>
+        </div>
+        <div class="story-text">
+          <div *ngFor="let entry of storyHistory" class="message" [class.dm-message]="entry.type === 'dm'" [class.player-message]="entry.type === 'player'">
+            <div class="message-avatar">
+              {{ entry.type === 'dm' ? '🌸' : '👧' }}
+            </div>
+            <div class="message-bubble">
+              <div class="message-name">{{ entry.type === 'dm' ? 'The Old Woman' : username || 'Zhenya' }}</div>
+              <div class="message-text">{{ entry.text }}</div>
+            </div>
+          </div>
+          
+          <div *ngIf="isLoading" class="typing-indicator">
+            <span>🌸</span>
+            <span>🌼</span>
+            <span>🌻</span>
+            <p>The magic flower is granting your wish...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions / Wishes -->
+      <div class="actions-panel">
+        <h3>🌸 Make a Wish 🌸</h3>
+        <div class="action-grid">
+          <button *ngFor="let action of quickActions" class="action-btn" (click)="quickAction(action.command)">
+            {{ action.emoji }} {{ action.text }}
+          </button>
+        </div>
+        
+        <div class="custom-action">
+          <input type="text" 
+                 [(ngModel)]="playerAction"
+                 placeholder="🌸 What is your heart's desire?... 🌸"
+                 (keyup.enter)="submitAction()"
+                 [disabled]="isLoading">
+          <button (click)="submitAction()" [disabled]="isLoading || !playerAction">
+            🌸 Make a Wish 🌸
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Magical Sidebar -->
+    <div class="magical-sidebar">
+      <div class="inventory-card">
+        <div class="card-header">
+          <span>🌸 Zhenya's Treasure Pouch 🌸</span>
+        </div>
+        <div *ngIf="inventory.length === 0" class="empty-inventory">
+          ✨ Your pouch awaits magical treasures ✨
+        </div>
+        <div *ngFor="let item of inventory" class="inventory-item">
+          <span class="item-emoji">{{ item.icon || '🌸' }}</span>
+          <span class="item-name">{{ item.name }}</span>
+          <span class="item-qty">x{{ item.quantity }}</span>
+        </div>
+      </div>
+
+      <div class="quest-card">
+        <div class="card-header">
+          <span>🌼 Your Magical Journey 🌼</span>
+        </div>
+        <div class="quest-list">
+          <div class="quest-item">🌸 Make your first wish</div>
+          <div class="quest-item">🦋 Discover the magic of kindness</div>
+          <div class="quest-item">💕 Make a true friend</div>
+          <div class="quest-item">✨ Use the last petal wisely</div>
+        </div>
+      </div>
+
+      <div class="flower-quote">
+        <p>"Fly, fly little petal,<br>Round the earth and back again..."</p>
+      </div>
+
+      <button class="reset-btn" (click)="resetGame()">
+        🌸 Begin a New Magical Adventure 🌸
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>🌸 Inspired by "The Flower with Seven Colors" (Cvetik-Semicvetik) 🌸</p>
+  <div class="footer-magic">✨ Where kindness is the greatest magic of all ✨</div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal" *ngIf="showAuthModal" (click)="closeAuthModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="closeAuthModal()">✕</button>
+    <div class="modal-icon">{{ authModalMode === 'login' ? '🌸' : '🦋' }}</div>
+    <h2>{{ authModalMode === 'login' ? 'Welcome Back to the Garden' : 'Begin Your Magical Journey' }}</h2>
+    <p>{{ authModalMode === 'login' ? 'Your flower is waiting...' : 'Create your magical story' }}</p>
+    
+    <form (ngSubmit)="onSubmitAuth()">
+      <!-- Email field for both login and register -->
+      <div class="input-group" *ngIf="authModalMode === 'login'">
+        <input type="email" [(ngModel)]="loginData.email" name="loginEmail" placeholder="📧 Your Email" required>
+      </div>
+      <div class="input-group" *ngIf="authModalMode === 'register'">
+        <input type="email" [(ngModel)]="registerData.email" name="registerEmail" placeholder="📧 Your Email" required>
+      </div>
+
+      <!-- Display name (optional for login, required for register) -->
+      <div class="input-group" *ngIf="authModalMode === 'register'">
+        <input type="text" [(ngModel)]="registerData.username" name="username" placeholder="👧 Your Magical Name" required>
+      </div>
+      <div class="input-group" *ngIf="authModalMode === 'login'">
+        <input type="text" [(ngModel)]="loginData.username" name="loginUsername" placeholder="👧 Your Name (optional, for display)">
+      </div>
+
+      <!-- Password field -->
+      <div class="input-group">
+        <input type="password" 
+               [(ngModel)]="(authModalMode === 'login' ? loginData.password : registerData.password)" 
+               name="password" 
+               placeholder="🔒 Password" 
+               required>
+      </div>
+
+      <button type="submit">{{ authModalMode === 'login' ? '🌸 Enter the Garden 🌸' : '🦋 Begin Your Tale 🦋' }}</button>
+    </form>
+    
+    <div class="modal-footer">
+      <p *ngIf="authModalMode === 'login'">
+        New friend? <a href="#" (click)="switchAuthMode('register'); $event.preventDefault()">Create your magical name</a>
+      </p>
+      <p *ngIf="authModalMode === 'register'">
+        Already a friend? <a href="#" (click)="switchAuthMode('login'); $event.preventDefault()">Return to magic</a>
+      </p>
+    </div>
+  </div>
+</div>
